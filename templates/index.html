@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/static/temp.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Monitoramento de Dados em Tempo Real</h1>
+        <div id="chart"></div>
+    </div>
+    <script>
+        function updateDashboard() {
+            fetch('/api/historico')
+                .then(res => res.json())
+                .then(dataObj => {
+                    // dataObj é o que vem da API { "ticker": "...", "dados": [...] }
+                    const dados = dataObj.dados;
+                    const ticker = dataObj.ticker;
+
+                    if (!dados || dados.length === 0) {
+                        console.log("Aguardando dados...");
+                        return;
+                    }
+
+                    const trace = {
+                        x: dados.map(d => d.timestamp).reverse(),
+                        y: dados.map(d => d.price).reverse(),
+                        type: 'scatter',
+                        mode: 'lines+markers',
+                        name: ticker,
+                        line: {color: '#1a73e8'}
+                    };
+
+                    const layout = {
+                        title: `Monitoramento: ${ticker}`,
+                        xaxis: { title: 'Horário' },
+                        yaxis: { title: 'Preço (USD)' }
+                    };
+
+                Plotly.newPlot('chart', [trace], layout);
+        })
+        .catch(err => console.error("Erro na API:", err));
+}
+updateDashboard();
+setInterval(updateDashboard, 10000); // Atualiza a tela a cada 10s
+    </script>
+</body>
+</html>
